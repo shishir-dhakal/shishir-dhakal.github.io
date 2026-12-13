@@ -138,6 +138,76 @@
     );
   };
 
+  function paintViews(id, count) {
+    var label = compact(count);
+    document.querySelectorAll('a[data-video="' + id + '"]').forEach(function (link) {
+      if (link.classList.contains("clip")) return;
+      var feature = link.closest(".feature");
+      if (feature) {
+        feature.dataset.views = String(count);
+        var row = null;
+        feature.querySelectorAll(".spec > div").forEach(function (div) {
+          var dt = div.querySelector("dt");
+          if (dt && dt.textContent === "Views") row = div.querySelector("dd");
+        });
+        if (row) row.textContent = label;
+        else {
+          var spec = feature.querySelector(".spec");
+          if (spec) {
+            var role = spec.querySelector("div");
+            spec.querySelectorAll("div").forEach(function (div) {
+              var dt = div.querySelector("dt");
+              if (dt && dt.textContent === "Role") role = div;
+            });
+            var div = document.createElement("div");
+            div.innerHTML = "<dt>Views</dt><dd>" + label + "</dd>";
+            spec.insertBefore(div, role);
+          }
+        }
+      }
+      var meta = link.querySelector(".card__meta");
+      if (!meta) return;
+      if (/ · [\d.]+[KM]? views/.test(meta.textContent)) {
+        meta.textContent = meta.textContent.replace(/ · [\d.]+[KM]? views/, " · " + label + " views");
+      }
+    });
+  }
+
+  function refreshStats() {
+    var ids = [];
+    var seen = {};
+    document.querySelectorAll("a[data-video]").forEach(function (link) {
+      var id = link.dataset.video;
+      if (!id || seen[id] || link.classList.contains("clip")) return;
+      seen[id] = true;
+      ids.push(id);
+    });
+    var counts = {};
+    var pending = ids.length;
+    if (!pending) return;
+    var finish = function () {
+      pending -= 1;
+      if (pending > 0) return;
+      if (Object.keys(counts).length !== ids.length) return;
+      var sum = 0;
+      ids.forEach(function (id) { sum += counts[id]; });
+      var totalEl = document.getElementById("view-total");
+      if (totalEl) totalEl.textContent = compact(sum) + "+";
+    };
+    ids.forEach(function (id) {
+      fetch("https://returnyoutubedislikeapi.com/votes?videoId=" + encodeURIComponent(id), { cache: "no-store" })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          if (data && typeof data.viewCount === "number") {
+            counts[id] = data.viewCount;
+            paintViews(id, data.viewCount);
+          }
+        })
+        .catch(function () {})
+        .then(finish);
+    });
+  }
+
   fetch(FEED, { cache: "no-store" })
     .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (data) {
@@ -210,7 +280,8 @@
       var workCount = document.getElementById("work-count");
       if (workCount) workCount.textContent = count + " films · " + workCount.dataset.runtime;
     })
-    .catch(function () {});
+    .catch(function () {})
+    .then(refreshStats);
 
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function shortDate(iso) {
