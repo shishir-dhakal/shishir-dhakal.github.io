@@ -35,6 +35,49 @@
   --rule-strong: rgb(12 11 10 / 0.55);
 }
 
+/* Light is the paper field. The about section keeps the contrast by going dark. */
+html[data-theme="light"] {
+  --bg: #fff;
+  --fg: var(--ink);
+  --muted: #5c584f;
+  --rule: rgb(12 11 10 / 0.14);
+  --rule-strong: rgb(12 11 10 / 0.4);
+  color-scheme: light;
+}
+
+html[data-theme="light"] body,
+html[data-theme="light"] .top {
+  background: #fff;
+  color: var(--ink);
+}
+
+html[data-theme="light"] .top__tc span,
+html[data-theme="light"] .hero__open,
+html[data-theme="light"] .btn--ghost,
+html[data-theme="light"] .clip__tip,
+html[data-theme="light"] .foot a {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .btn:hover,
+html[data-theme="light"] .btn--ghost:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bone);
+}
+
+html[data-theme="light"] .clip {
+  background: rgb(12 11 10 / 0.06);
+}
+
+html[data-theme="light"] .paper {
+  --bg: var(--ink);
+  --fg: var(--bone);
+  --muted: var(--bone-dim);
+  --rule: rgb(236 229 216 / 0.18);
+  --rule-strong: rgb(236 229 216 / 0.45);
+}
+
 /* ---- Base --------------------------------------------------------------- */
 
 *,
@@ -192,6 +235,42 @@ img {
 
 .top__nav a:hover {
   color: var(--rec);
+}
+
+.top__theme {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.top__theme:hover {
+  color: var(--rec);
+}
+
+.top__theme svg {
+  display: block;
+}
+
+.top__theme .moon {
+  display: none;
+}
+
+html[data-theme="light"] .top__theme .sun {
+  display: none;
+}
+
+html[data-theme="light"] .top__theme .moon {
+  display: block;
 }
 
 .top__tc {

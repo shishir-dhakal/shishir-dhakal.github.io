@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" style="--font-display:'Barlow Condensed',sans-serif;--font-body:'Source Serif 4',Georgia,serif;--font-mono:'JetBrains Mono',ui-monospace,monospace">
 <head>
+  <script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shishir Dhakal — Video Editor, Kathmandu</title>
@@ -34,6 +35,15 @@
       <a class="top__wide" href="#credits">Credits</a>
       <a href="#contact">Contact</a>
     </nav>
+    <button type="button" class="top__theme" id="theme" aria-pressed="false" aria-label="Light">
+      <svg class="sun" viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+      </svg>
+      <svg class="moon" viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true">
+        <path d="M15 3.2A7.8 7.8 0 1 0 20.8 15 6.2 6.2 0 0 1 15 3.2z" fill="currentColor"/>
+      </svg>
+    </button>
     <p class="top__tc" aria-hidden="true">TC <span id="timecode">00:00:00:00</span></p>
     <span id="progress" class="top__progress" aria-hidden="true"></span>
   </header>

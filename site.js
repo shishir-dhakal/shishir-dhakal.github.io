@@ -13,6 +13,26 @@
     return String(Math.floor(n)).padStart(2, "0");
   };
 
+  var themeBtn = document.getElementById("theme");
+  var paintTheme = function (light) {
+    if (light) document.documentElement.dataset.theme = "light";
+    else delete document.documentElement.dataset.theme;
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-label", light ? "Dark" : "Light");
+      themeBtn.setAttribute("aria-pressed", light ? "true" : "false");
+    }
+    var color = document.querySelector('meta[name="theme-color"]');
+    if (color) color.setAttribute("content", light ? "#ffffff" : "#0c0b0a");
+  };
+  if (themeBtn) {
+    paintTheme(document.documentElement.dataset.theme === "light");
+    themeBtn.addEventListener("click", function () {
+      var light = document.documentElement.dataset.theme !== "light";
+      paintTheme(light);
+      try { localStorage.setItem("theme", light ? "light" : "dark"); } catch (e) {}
+    });
+  }
+
   var year = String(new Date().getFullYear());
   var yearEl = document.getElementById("portfolio-year");
   var footYear = document.getElementById("footer-year");
