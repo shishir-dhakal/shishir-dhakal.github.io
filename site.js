@@ -1,9 +1,11 @@
 /**
  * Runs in the browser on GitHub Pages. No build step.
  * Player, scroll timecode, the current year, and the latest credited upload.
+ * The page shows a selection of ten films, never a career total.
  */
 (function () {
   var CHANNEL_ID = "UC2-AXj9DqhAHEaOnfACTUDw";
+  var SELECTED = 10; // one featured film plus nine cards
   var CREDIT = /video\s*edit(?:ing|or)?\s*[:\-–]\s*shishir\s+dhakal/i;
   var FEED =
     "https://api.rss2json.com/v1/api.json?rss_url=" +
@@ -202,29 +204,13 @@
       seen[id] = true;
       ids.push(id);
     });
-    var counts = {};
-    var pending = ids.length;
-    if (!pending) return;
-    var finish = function () {
-      pending -= 1;
-      if (pending > 0) return;
-      if (Object.keys(counts).length !== ids.length) return;
-      var sum = 0;
-      ids.forEach(function (id) { sum += counts[id]; });
-      var totalEl = document.getElementById("view-total");
-      if (totalEl) totalEl.textContent = compact(sum) + "+";
-    };
     ids.forEach(function (id) {
       fetch("https://returnyoutubedislikeapi.com/votes?videoId=" + encodeURIComponent(id), { cache: "no-store" })
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (data) {
-          if (data && typeof data.viewCount === "number") {
-            counts[id] = data.viewCount;
-            paintViews(id, data.viewCount);
-          }
+          if (data && typeof data.viewCount === "number") paintViews(id, data.viewCount);
         })
-        .catch(function () {})
-        .then(finish);
+        .catch(function () {});
     });
   }
 
@@ -263,7 +249,7 @@
       };
       var already = grid.querySelector('a[data-video="' + id + '"]');
       if (already && already.closest("li")) already.closest("li").remove();
-      var count = grid.children.length + 2;
+      var count = Math.min(grid.children.length + 2, SELECTED);
       var num = function (index) { return pad(count - index); };
 
       feature.dataset.published = String(item.pubDate || "").slice(0, 10);
@@ -292,13 +278,11 @@
         play + "</span><h3 class=\"card__title\">" + esc(old.title) + '</h3><p class="card__meta label">' +
         esc(shortDate(old.published)) + (old.views ? " · " + compact(old.views) + " views" : "") + " · " + esc(old.client) + "</p></a>";
       grid.insertBefore(li, grid.firstChild);
+      // A new film at the top pushes the oldest one off the selection.
+      while (grid.children.length > SELECTED - 1) grid.removeChild(grid.lastElementChild);
       var nums = grid.querySelectorAll(".frame__num");
       for (var i = 0; i < nums.length; i++) nums[i].textContent = "Nº " + num(i + 1);
 
-      var filmCount = document.getElementById("film-count");
-      if (filmCount) filmCount.textContent = String(count);
-      var workCount = document.getElementById("work-count");
-      if (workCount) workCount.textContent = count + " films · " + workCount.dataset.runtime;
     })
     .catch(function () {})
     .then(refreshStats);
